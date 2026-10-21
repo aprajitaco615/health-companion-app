@@ -1,122 +1,258 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MyApp()); //MyApp is the root widget - the thing everything else is on 
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatelessWidget { //MyApp is a stateless widget as there is nothing in it that has 'state'
+  const MyApp({super.key}); //super.key() acts as the id card of the widget 
 
   // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { 
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+      title: 'Healthcare Companion',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData( //ensures that the entire app has a cohesive theme.
+        colorScheme: .fromSeed(seedColor: const Color.fromARGB(255, 180, 226, 229)),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const HomeScreen(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
+//TODO : change all the colors to a more high contrast teal 
+//TODO : design icons 
+//TODO : change the icons to my designs 
 
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
 
-  final String title;
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  Widget build(BuildContext context){
+    return Scaffold( //scaffold - contains everythhing else, it gives page layout 
+      body : SafeArea( //safearea provides padding for places with existing UI components like notch or camera 
+        child : ListView (
+
+          physics : const ClampingScrollPhysics(), //stops the screen from over stretching when scrolling without it having space
+          padding : const EdgeInsets.all(16),
+          
+          children : [
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children : [
+                Text('Healthcare Companion', 
+                style : TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+                ),
+                Icon (Icons.favorite, 
+                color :  Color.fromARGB(255, 180, 226, 229), 
+                size : 28,
+                ),
+              ], 
+              ),
+            const SizedBox(height : 24),
+
+            //TODO : Add greeting, according to time?
+
+            //TODAYS MEDS SEC 
+            const Text("Today's Medicines", 
+            style : TextStyle(
+            fontSize: 20, 
+            fontWeight: FontWeight.bold, 
+            ),
+            ),
+            const SizedBox(height : 8),
+            buildDoseCard('8:00 AM', 'Vitamin D', '1 tablet'),
+            buildDoseCard('9:30 PM', 'Vitamin D', '1 tablet'),
+            const SizedBox(height : 24),
+
+         
+            const Text("Upcoming Appointments", 
+            style : TextStyle(fontSize : 20, 
+            fontWeight : FontWeight.bold,
+            ), 
+            ), 
+            const SizedBox(height : 8),
+
+
+            //UPCOMING APPOINTMENTS 
+            buildAppointmentSec(),
+          ]
+           )
+           ), 
+
+           //Bottom Navigation Bar 
+           bottomNavigationBar: NavigationBar(
+            selectedIndex: 0 ,
+            destinations: const[NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home), 
+            label: 'Home'),
+
+            NavigationDestination(
+              icon: Icon(Icons.medication_outlined),
+            selectedIcon: Icon(Icons.medication), 
+            label: 'Medication'),
+            
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month), 
+            label: 'Appointments'),
+
+            NavigationDestination(
+              icon: Icon(Icons.favorite_outline),
+            selectedIcon: Icon(Icons.favorite), 
+            label: 'Health'),
+            ],
+          ),
+      );
+  }
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+Widget buildDoseCard( //one single reusable widget for diff meds/doses
+  String time, 
+  String medName, 
+  String dosage,
+){
+  return Card( //Card - surface on which the med dosages are displayed on.
+    child : Padding(padding: const EdgeInsets.all(22), //padding gives internal space so everything is not smushed together
+    child : Row( //arranging time, medname, and icon horizontally 
+      children:[
+        SizedBox(
+          width : 85, 
+          child : Text(
+            time, 
+            style : const TextStyle(fontWeight : FontWeight.bold,
             ),
+            ),
+            ),
+          Expanded ( //expanded lets the elements occupy the available space
+            child: Column(
+              children: [
+                Text(
+                  medName,
+                  style : const TextStyle(fontWeight : FontWeight.w600,
+           ), 
+           ),
+           Text(dosage), 
           ],
+          ),
+          ),
+const Icon( 
+  Icons.circle_outlined, 
+  color : Color.fromARGB(255, 180, 226, 229),
+),
+    ],
+    ),
+    ),
+  );
+}
+
+Widget buildAppointmentCard(Appointment appointment) {
+  return Card (
+    child : Padding(
+      padding: 
+      EdgeInsets.all(16),
+      child : Row(
+        children: [const Icon (Icons.calendar_month, 
+        color :Color.fromARGB(255, 180, 226, 229), 
+        size : 30,),
+        const SizedBox(width : 12),
+
+
+        Expanded(
+          child: Column (
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children : [
+            Text(appointment.docName, 
+            style : const TextStyle(
+              fontWeight : FontWeight.bold,
+            ),
+            ),
+            const SizedBox(height:6),
+            Text(appointment.dateTime), 
+            Text(appointment.reason),
+          ],
+          ),
+          ),
+
+        ],
+        ),
+        ),
+      );
+}
+
+
+
+
+
+Widget buildAppointmentSec() { //builder widget for appointment section - decideds whether to show app cards or empty state 
+  
+
+
+      if (sample.isEmpty) //TODO : change condition to check for if the date of app is today or tomorrow 
+        {
+        //If there are no appointments today or tomorrow : Empty State 
+        return const Card (
+        child : Padding(padding: EdgeInsets.all(16),
+        child : Row(
+          children : [ 
+            Icon(
+              Icons.calendar_month,
+              color : Color.fromARGB(255, 180, 226, 229),
+              size : 30,
+            ),
+            SizedBox(width : 12),
+            Expanded(child: Text('No appointments upcoming soon!',
+            ),
+            ),
+          ] ,
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
+      );
 }
+
+      //If there are upcoming appointments in today or tomorrow : 
+      return Column( 
+        children : sample.map( //... is the spread operator, since the map is to a list, and not a single element, it needs it to 'spread'
+        (appointment) => buildAppointmentCard(appointment),
+      ).toList(), 
+      );
+      }
+    
+    
+
+
+
+
+
+
+//APPOINTMENT CLASS 
+class Appointment { 
+  final String docName ; 
+  final String dateTime; 
+  final String reason; //TODO : make reason optional field 
+
+const Appointment({
+  required this.docName, 
+  required this.dateTime, 
+  required this.reason,
+});
+}
+
+const List<Appointment> sample = [
+  Appointment(
+    docName: 'Dr. Sharma', 
+    dateTime: 'Tomorrow . 10:30 AM', 
+    reason : 'Routine Check-up',
+    ), 
+  Appointment(
+    docName: 'Dr. Mehta', 
+    dateTime: 'Friday . 2:00 PM',
+    reason : 'Follow up'
+    ),
+];
