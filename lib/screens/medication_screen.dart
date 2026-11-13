@@ -4,11 +4,13 @@ import '../models/medication.dart';
 class MedicationScreen extends StatefulWidget{ 
   final List<Medication> medications; 
   final VoidCallback onDataChanged; 
+  final GlobalKey<MedicationScreenState>? internalKey;
 
   const MedicationScreen({
     super.key, 
     required this.medications, 
-    required this.onDataChanged
+    required this.onDataChanged,
+    this.internalKey, 
   }); 
 
   @override 
@@ -58,6 +60,7 @@ class MedicationScreenState extends State <MedicationScreen>{
   Widget build(BuildContext context){
     return Scaffold(
       appBar : AppBar(
+        automaticallyImplyLeading: false,
         title : const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children : [
@@ -94,8 +97,11 @@ class MedicationScreenState extends State <MedicationScreen>{
       style : TextStyle(color : Colors.grey),
       ),
       )
-      : ListView.builder(padding:  const EdgeInsets.all(16), itemCount : widget.medications.length, 
-      itemBuilder : (context, index){
+      : ListView.builder(
+        physics:const ClampingScrollPhysics(), 
+        padding:  const EdgeInsets.all(16), 
+        itemCount : widget.medications.length, 
+        itemBuilder : (context, index){
         final med = widget.medications[index]; 
         return buildMedicationCard(med); 
       },

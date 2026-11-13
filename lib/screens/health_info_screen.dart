@@ -102,11 +102,26 @@ Widget build(BuildContext context){
 
   return Scaffold (
     appBar: AppBar(
-      title : const Text ( 'Health Info', 
-      style : TextStyle(fontWeight: FontWeight.bold), 
+      automaticallyImplyActions: false, //hides back button 
+      title : const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'RECORDS',
+              style: TextStyle(
+                fontSize: 11, 
+                letterSpacing: 1.1, 
+                color: Colors.grey),
+            ),
+            
+            Text(
+              'Health info',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ), ],
+        ),
       ),
-    ),
     body : ListView(
+    physics: const ClampingScrollPhysics(),
     padding: const EdgeInsets.all(16), 
     children : [ 
       Card (
