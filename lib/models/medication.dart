@@ -14,6 +14,31 @@ class Dose{
     this.isTaken = false, 
     this.reminderEnabled = true, 
   }) : id = id ?? '${medicationId}_dose${DateTime.now().microsecondsSinceEpoch.toString()}';
+
+
+  Map<String, dynamic> toJson(){
+    return{
+      'id' : id, 
+      'medicationId' : medicationId, 
+      'hour' : time.hour, 
+      'minute': time.minute, 
+      'isTaken' : isTaken, 
+      'reminderEnabled' : reminderEnabled,  
+    };
+  }
+
+  factory Dose.fromJson(Map<String, dynamic> json){
+    return Dose(
+      id : json['id'], 
+      medicationId: json['medicationId'], 
+      time: TimeOfDay(hour:json['hour'], minute:json['minute']), 
+      isTaken : json['isTaken']?? false, 
+      reminderEnabled: json['reminderEnabled'] ?? true,
+
+    );
+
+  }
+
 }
 
 class Medication{ 
@@ -43,6 +68,32 @@ class Medication{
   doses = doses?? []; 
 
   int get dosesPerDay => doses.length; //calculate the doses per day with length to avoid any mismatches  
+
+  Map<String, dynamic> toJson(){
+    return{
+      'id' : id, 
+      'name' : name, 
+      'dosage' : dosage, 
+      'scheduledDays' : scheduledDays, 
+      'doses' : doses.map((d) => d.toJson()).toList(), 
+      'notes' : notes, 
+      'isActive' : isActive,
+    }; 
+  }
+
+factory Medication.fromJson(Map<String, dynamic> json) {
+    return Medication(
+      id: json['id'],
+      name: json['name'],
+      dosage: json['dosage'],
+      scheduledDays: List<int>.from(json['scheduledDays']),
+      doses: (json['doses'] as List).map((d) => Dose.fromJson(d)).toList(),
+      notes: json['notes'],
+      isActive: json['isActive'] ?? true,
+    );
+  }
+
+
 }
 
 
