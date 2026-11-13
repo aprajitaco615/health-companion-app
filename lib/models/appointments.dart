@@ -84,6 +84,8 @@ void markAsVisited ({
   String? consultationNotes, 
   List<FollowUpTask>? newTasks,
 })
+
+
 { 
   status = AppointmentStatus.visited; 
   if (consultationNotes!=null && consultationNotes.isNotEmpty){ 
@@ -95,7 +97,33 @@ void markAsVisited ({
   }
 }
 
+Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'docName': docName,
+      'appointmentType': appointmentType,
+      'dateTime': dateTime?.toIso8601String(),
+      'bookByDate': bookByDate?.toIso8601String(),
+      'notes': notes,
+      'status': status.name,
+      'followUpTasks': followUpTasks.map((t) => t.toJson()).toList(),
+    };
+  }
 
+  factory Appointment.fromJson(Map<String, dynamic> json) {
+    return Appointment(
+      id: json['id'],
+      docName: json['docName'],
+      appointmentType: json['appointmentType'],
+      dateTime: json['dateTime'] != null ? DateTime.parse(json['dateTime']) : null,
+      bookByDate: json['bookByDate'] != null ? DateTime.parse(json['bookByDate']) : null,
+      notes: json['notes'],
+      status: AppointmentStatus.values.byName(json['status']),
+      followUpTask: (json['followUpTasks'] as List)
+          .map((t) => FollowUpTask.fromJson(t))
+          .toList(),
+    );
+  }
 
 
 
@@ -170,5 +198,25 @@ class FollowUpTask {
     this.dueDate, 
     this.isCompleted = false, 
   }) : id = id?? 'task_${DateTime.now().microsecondsSinceEpoch}';
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'appointmentId': appointmentId,
+      'title': title,
+      'dueDate': dueDate?.toIso8601String(),
+      'isCompleted': isCompleted,
+    };
+  }
+
+  factory FollowUpTask.fromJson(Map<String, dynamic> json) {
+    return FollowUpTask(
+      id: json['id'],
+      appointmentId: json['appointmentId'],
+      title: json['title'],
+      dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate']) : null,
+      isCompleted: json['isCompleted'] ?? false,
+    );
+  }
 
 }
