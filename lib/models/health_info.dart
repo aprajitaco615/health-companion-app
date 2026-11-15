@@ -10,6 +10,25 @@ class DoctorContact {
     this.speciality, 
     this.phone, 
   }) : id = id?? 'doc_${DateTime.now().microsecondsSinceEpoch}';
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'specialty': speciality,
+      'phone': phone,
+    };
+  }
+
+  factory DoctorContact.fromJson(Map<String, dynamic> json) {
+    return DoctorContact(
+      id: json['id'],
+      name: json['name'],
+      speciality: json['specialty'],
+      phone: json['phone'],
+    );
+  }
+
 }
 
 class HealthProfile{ 
@@ -24,6 +43,24 @@ class HealthProfile{
   }) : conditions = conditions?? [], 
        allergies = allergies?? [], 
        doctors = doctors?? []; 
+
+       Map<String, dynamic> toJson() {
+    return {
+      'conditions': conditions,
+      'allergies': allergies,
+      'doctors': doctors.map((d) => d.toJson()).toList(),
+    };
+  }
+
+  factory HealthProfile.fromJson(Map<String, dynamic> json) {
+    return HealthProfile(
+      conditions: List<String>.from(json['conditions'] ?? []),
+      allergies: List<String>.from(json['allergies'] ?? []),
+      doctors: (json['doctors'] as List? ?? [])
+          .map((d) => DoctorContact.fromJson(d))
+          .toList(),
+    );
+  }
 }
 
 
