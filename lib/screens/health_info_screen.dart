@@ -5,6 +5,7 @@ import '../models/medication.dart';
 class HealthInfoScreen extends StatefulWidget{ 
   final HealthProfile profile; 
   final List<Medication> medications; 
+  
 
   const HealthInfoScreen({
     super.key, 
@@ -18,7 +19,7 @@ State<HealthInfoScreen> createState() => HealthInfoScreenState();
 
 class HealthInfoScreenState extends State<HealthInfoScreen>{ 
 
-  void showAddTextDialog({
+  void showAddTextDialog({ //to add simple text - here, for condition or allergy. 
     required String title, 
     required Function(String) onAdd}) 
     { 
@@ -175,7 +176,10 @@ Widget build(BuildContext context){
           buildSectionCard( 
             title : 'Doctors and Care team', 
             onAddPressed : () => showAddDoctorDialog, 
-          items : widget.profile.doctors.map((d) => '. ${d.name} - ${d.speciality}').toList(), 
+          items : widget.profile.doctors.map((d) 
+          {final phoneText = (d.phone != null && d.phone!.trim().isNotEmpty)? 
+          '(${d.phone})': ''; 
+          return '. ${d.name} - ${d.speciality}$phoneText';}).toList(), 
           emptyText : 'No doctor contact added', 
           ), 
           const SizedBox(height : 16),
