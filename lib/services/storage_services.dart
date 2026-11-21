@@ -75,6 +75,25 @@ class StorageService {
     return HealthProfile.fromJson(decoded);
   }
 
-  
+  // 4. DAILY DOSE RESET CHECK
+     /* Compares today's calendar date with the last saved open date.
+        If a new day has started, resets all medication doses to untaken. */
+  Future<void> resetDosesIfNewDay(List<Medication> medications) async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now();
+    final todayString = '${now.year}-${now.month}-${now.day}';
+    final String? lastOpened = prefs.getString(lastOpenedKey);
+
+    if (lastOpened != todayString) {
+      for (final med in medications) {
+        for (final dose in med.doses) {
+          dose.isTaken = false;
+        }
+      }
+      await saveMedications(medications);
+      await prefs.setString(lastOpenedKey, todayString);
+    }
+  }
+ 
    
 }
