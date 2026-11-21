@@ -34,5 +34,26 @@ class StorageService {
     return decoded.map((item) => Medication.fromJson(item)).toList();
   }
 
-  
+  // 2. APPOINTMENTS 
+  Future<void> saveAppointments(List<Appointment> appointments) async {
+    final prefs = await SharedPreferences.getInstance();
+    final String encoded = jsonEncode(appointments.map((a) => a.toJson()).toList());
+    await prefs.setString(appointmentsKey, encoded);
+  }
+
+  Future<List<Appointment>> loadAppointments() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? rawData = prefs.getString(appointmentsKey);
+
+    if (rawData == null) {
+      final initialList = List<Appointment>.from(sampleAppointment);
+      await saveAppointments(initialList);
+      return initialList;
+    }
+
+    final List<dynamic> decoded = jsonDecode(rawData);
+    return decoded.map((item) => Appointment.fromJson(item)).toList();
+  }
+
+   
 }
