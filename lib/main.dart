@@ -138,6 +138,7 @@ class AppShellState extends State<AppShell> {
           HealthInfoScreen(
             profile: userHealthProfile,
             medications: userMedications,
+            onDataChanged: handleDataChanged,
           ),
         ],
       ),

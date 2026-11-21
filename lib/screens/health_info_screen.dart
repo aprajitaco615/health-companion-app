@@ -5,12 +5,13 @@ import '../models/medication.dart';
 class HealthInfoScreen extends StatefulWidget{ 
   final HealthProfile profile; 
   final List<Medication> medications; 
-  
+  final VoidCallback onDataChanged; 
 
   const HealthInfoScreen({
     super.key, 
     required this.profile, 
     required this.medications,
+    required this.onDataChanged,
   });
 @override
 State<HealthInfoScreen> createState() => HealthInfoScreenState();
@@ -47,6 +48,7 @@ class HealthInfoScreenState extends State<HealthInfoScreen>{
                     setState(() {
                       onAdd(controller.text.trim());
                     });
+                    widget.onDataChanged();
                     Navigator.pop(ctx);
                   }
 
@@ -61,6 +63,7 @@ class HealthInfoScreenState extends State<HealthInfoScreen>{
 void showAddDoctorDialog(){ 
   final nameController = TextEditingController(); 
   final specialityController = TextEditingController();
+  final phoneController = TextEditingController();
 
   showDialog(
     context: context, 
@@ -74,7 +77,23 @@ void showAddDoctorDialog(){
         ), 
         const SizedBox(height : 12), 
         TextField(controller: specialityController, 
-        decoration : const InputDecoration(labelText: 'Speciality/Role', hintText: 'e.g. Primary care',),)
+        decoration : const InputDecoration(
+          labelText: 'Speciality/Role', 
+          hintText: 'e.g. Primary care',
+          ),
+        ), 
+        const SizedBox(height: 12), 
+
+        TextField(
+              controller: phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone Number (Optional)',
+                hintText: 'e.g. 98765 43210',
+              ),
+            ),
+
+
     ],), 
     actions : [ 
       TextButton(
@@ -87,9 +106,11 @@ void showAddDoctorDialog(){
                 name: nameController.text.trim(), 
                 speciality : specialityController.text.trim().isEmpty? 
                              'General' : specialityController.text.trim(),
-              ));
-            });
-            Navigator.pop(ctx);
+                phone : phoneController.text.trim().isEmpty? null : phoneController.text.trim(),
+              ), 
+            );
+          });
+          Navigator.pop(ctx);
           }
         },
         child : const Text('Add'), 
