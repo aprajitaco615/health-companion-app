@@ -55,5 +55,26 @@ class StorageService {
     return decoded.map((item) => Appointment.fromJson(item)).toList();
   }
 
+// 3. HEALTH PROFILE 
+  Future<void> saveHealthProfile(HealthProfile profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    final String encoded = jsonEncode(profile.toJson());
+    await prefs.setString(healthKey, encoded);
+  }
+
+  Future<HealthProfile> loadHealthProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? rawData = prefs.getString(healthKey);
+
+    if (rawData == null) {
+      await saveHealthProfile(sampleHealthProfile);
+      return sampleHealthProfile;
+    }
+
+    final Map<String, dynamic> decoded = jsonDecode(rawData);
+    return HealthProfile.fromJson(decoded);
+  }
+
+  
    
 }
