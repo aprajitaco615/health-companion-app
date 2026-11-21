@@ -99,21 +99,27 @@ void showAddDoctorDialog(){
       TextButton(
         onPressed: () => Navigator.pop(ctx), 
         child: const Text('Cancel')), 
-        ElevatedButton(onPressed: (){ 
-          if (nameController.text.trim().isNotEmpty){
-            setState((){
-              widget.profile.doctors.add(DoctorContact(
-                name: nameController.text.trim(), 
-                speciality : specialityController.text.trim().isEmpty? 
-                             'General' : specialityController.text.trim(),
-                phone : phoneController.text.trim().isEmpty? null : phoneController.text.trim(),
-              ), 
-            );
-          });
-          Navigator.pop(ctx);
-          }
-        },
-        child : const Text('Add'), 
+        ElevatedButton(
+          onPressed: () {
+            if (nameController.text.trim().isNotEmpty) {
+              setState(() {
+                widget.profile.doctors.add(
+                  DoctorContact(
+                    name: nameController.text.trim(),
+                    speciality: specialityController.text.trim().isEmpty
+                        ? 'General'
+                        : specialityController.text.trim(),
+                    phone: phoneController.text.trim().isEmpty
+                        ? null
+                        : phoneController.text.trim(),
+                  ),
+                );
+              });
+              widget.onDataChanged();
+              Navigator.pop(ctx);
+            }
+          },
+          child: const Text('Add'),
         )
     ]));
 }
@@ -182,27 +188,36 @@ Widget build(BuildContext context){
           const SizedBox(height : 16), 
 
 
-          //2. Allergies Card 
-          buildSectionCard( 
-            title : 'Allergies', 
-            onAddPressed : () => showAddTextDialog(title : 'Add Allergy', 
-            onAdd : (val) => widget.profile.conditions.add(val), 
-            ), 
-          items : widget.profile.allergies.map((a) => '. $a').toList(), 
-          emptyText : 'No allergies recorded!', 
-          ), 
-          const SizedBox(height : 16),
+          // 2. Allergies Card
+          buildSectionCard(
+            title: 'Allergies',
+            onAddPressed: () => showAddTextDialog(
+              title: 'Add Allergy',
+              // --- FIX 2: Add to allergies list instead of conditions ---
+              onAdd: (val) => widget.profile.allergies.add(val),
+            ),
+            items: widget.profile.allergies.map((a) => '. $a').toList(),
+            emptyText: 'No allergies recorded!',
+          ),
+          const SizedBox(height: 16),
 
-          //3. Doctors Card 
-          buildSectionCard( 
-            title : 'Doctors and Care team', 
-            onAddPressed : () => showAddDoctorDialog, 
-          items : widget.profile.doctors.map((d) 
-          {final phoneText = (d.phone != null && d.phone!.trim().isNotEmpty)? 
-          '(${d.phone})': ''; 
-          return '. ${d.name} - ${d.speciality}$phoneText';}).toList(), 
-          emptyText : 'No doctor contact added', 
-          ), 
+          // 3. Doctors Card
+          buildSectionCard(
+            title: 'Doctors and Care team',
+            
+            onAddPressed: showAddDoctorDialog,
+            items: widget.profile.doctors.map((d) {
+              // --- FIX: Handle nullable speciality so it doesn't print 'null' ---
+              final specText = (d.speciality != null && d.speciality!.trim().isNotEmpty)
+                  ? ' - ${d.speciality}'
+                  : '';
+              final phoneText = (d.phone != null && d.phone!.trim().isNotEmpty)
+                  ? ' (${d.phone})'
+                  : '';
+              return '. ${d.name}$specText$phoneText';
+            }).toList(),
+            emptyText: 'No doctor contact added',
+          ),
           const SizedBox(height : 16),
 
 
