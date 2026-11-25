@@ -118,6 +118,8 @@ class AppShellState extends State<AppShell> {
             setState(() {
               userMedications.add(newMed);
             });
+
+            handleDataChanged();
           },
         ),
       );
