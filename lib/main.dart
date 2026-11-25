@@ -1,6 +1,7 @@
 // lib/main.dart
 
 import 'package:flutter/material.dart';
+import 'package:health_app/services/storage_services.dart';
 import 'models/medication.dart';
 import 'models/appointments.dart';
 import 'models/health_info.dart';
@@ -39,6 +40,7 @@ class MyApp extends StatelessWidget { //stateless widget means it does not have 
 
   @override 
   Widget build(BuildContext context) { //root widget of the application 
+
     return MaterialApp(
       title: 'Healthcare Companion',
       debugShowCheckedModeBanner: false,
@@ -64,6 +66,8 @@ class AppShell extends StatefulWidget {
 class AppShellState extends State<AppShell> {
   int currentIndex = 0;
   final GlobalKey<AppointmentsScreenState> appointmentsKey = GlobalKey<AppointmentsScreenState>();
+  final StorageService storage = StorageService(); 
+  bool isLoading = true; 
 
   late List<Medication> userMedications;
   late List<Appointment> userAppointments;
@@ -72,13 +76,30 @@ class AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    userMedications = List.from(sampleMedication);
-    userAppointments = List.from(sampleAppointment);
-    userHealthProfile = sampleHealthProfile;
+    initializeAppData();
+  }
+
+  Future<void> initializeAppData() async {
+    final loadedMeds = await storage.loadMedications();
+    final loadedApps = await storage.loadAppointments();
+    final loadedProfile = await storage.loadHealthProfile();
+
+    // Reset dose completion checkboxes if it's a new day
+    await storage.resetDosesIfNewDay(loadedMeds);
+
+    setState(() {
+      userMedications = loadedMeds;
+      userAppointments = loadedApps;
+      userHealthProfile = loadedProfile;
+      isLoading = false;
+    });
   }
 
   void handleDataChanged() {
     setState(() {});
+    storage.saveMedications(userMedications);
+    storage.saveAppointments(userAppointments);
+    storage.saveHealthProfile(userHealthProfile);
   }
 
   void triggerAddMedicationShortcut() {
@@ -114,6 +135,14 @@ class AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+
+    if (isLoading){
+      return const Scaffold(
+        body : Center(child: CircularProgressIndicator(color:Color.fromARGB(255, 77, 147, 112)),)
+
+      );
+
+    }  
     return Scaffold(
       body: IndexedStack(
         index: currentIndex,
