@@ -1,7 +1,7 @@
 // lib/main.dart
 
 import 'package:flutter/material.dart';
-import 'package:health_app/services/storage_services.dart';
+import 'services/storage_services.dart';
 import 'models/medication.dart';
 import 'models/appointments.dart';
 import 'models/health_info.dart';
@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/medication_screen.dart';
 import 'screens/appointment_screen.dart';
 import 'screens/health_info_screen.dart';
+import 'services/notification_services.dart';
 
 // Helper to make the dose be linked properly with the medication to pass onto card 
 class TodayDose {
@@ -67,6 +68,8 @@ class AppShellState extends State<AppShell> {
   int currentIndex = 0;
   final GlobalKey<AppointmentsScreenState> appointmentsKey = GlobalKey<AppointmentsScreenState>();
   final StorageService storage = StorageService(); 
+  final NotificationService notifications = NotificationService();
+
   bool isLoading = true; 
 
   late List<Medication> userMedications;
@@ -80,12 +83,20 @@ class AppShellState extends State<AppShell> {
   }
 
   Future<void> initializeAppData() async {
+
+    await notifications.init();
+
     final loadedMeds = await storage.loadMedications();
     final loadedApps = await storage.loadAppointments();
     final loadedProfile = await storage.loadHealthProfile();
 
     // Reset dose completion checkboxes if it's a new day
     await storage.resetDosesIfNewDay(loadedMeds);
+
+    await notifications.syncAllReminders( //cancells all previous and reschedules to prevent leftover or duplicate alerts. 
+      medications: loadedMeds, 
+      appointments: loadedApps,
+    );
 
     setState(() {
       userMedications = loadedMeds;
@@ -100,6 +111,10 @@ class AppShellState extends State<AppShell> {
     storage.saveMedications(userMedications);
     storage.saveAppointments(userAppointments);
     storage.saveHealthProfile(userHealthProfile);
+
+    notifications.syncAllReminders( //to updates the notificatiosn when data is changed. 
+      medications: userMedications, 
+      appointments: userAppointments);
   }
 
   void triggerAddMedicationShortcut() {
