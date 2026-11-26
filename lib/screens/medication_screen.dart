@@ -238,6 +238,7 @@ class AddMedicationSheetState extends State<AddMedicationSheet>{
   final nameController = TextEditingController(); 
   final dosageController = TextEditingController(); 
   final notesController = TextEditingController();
+  String? errorMessage;
 
   int timesPerDay = 1; 
   late List<TimeOfDay> selectedTimes; 
@@ -283,10 +284,16 @@ class AddMedicationSheetState extends State<AddMedicationSheet>{
     final dosage = dosageController.text.trim(); 
 
     if (name.isEmpty || dosage.isEmpty){
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter medication name and dose')), 
+      setState((){
+        errorMessage = "Please enter both medication name and dosage!";
+        }
       );
       return ; 
     }
+
+    setState(() {
+      errorMessage = null; 
+    });
 
     final newMedId = 'med_${DateTime.now().microsecondsSinceEpoch}'; 
     final doses = selectedTimes.map((t){
@@ -355,6 +362,14 @@ Widget build(BuildContext context){
               ),
               const SizedBox(height: 16,), 
 
+              if (errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom : 12),
+                  child : Text(errorMessage!, 
+                  style : const TextStyle(color: Color.fromARGB(255, 195, 70, 87),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,))),
               
               //frequency dropper 
               Row(
