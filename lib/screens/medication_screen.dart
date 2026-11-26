@@ -220,15 +220,17 @@ class MedicationScreenState extends State <MedicationScreen>{
 
                       Row(
                         children: 
-                        [SizedBox(
-                          height: 28, 
+                        [Transform.scale(
+                          scale: 0.6, alignment: Alignment.topLeft,
                           child : 
-                          Switch(value : med.doses.any((d)=>d.reminderEnabled), 
+                          Switch(
+                          value : med.doses.any((d)=>d.reminderEnabled), 
                           activeThumbColor: brandGreen,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           onChanged: (val) => toggleMedicationReminder(med, val),
                           ),
                         ),
-                        const SizedBox(width: 4,), 
+                        const SizedBox(width: 2,), 
 
                         Text(
                           med.doses.any((d) => d.reminderEnabled) ? 'On' : 'Off',
