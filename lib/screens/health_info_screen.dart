@@ -127,10 +127,9 @@ void showAddDoctorDialog(){
 @override 
 Widget build(BuildContext context){ 
   const brandGreen = Color.fromARGB(255, 77, 147, 112); 
-
   return Scaffold (
     appBar: AppBar(
-      automaticallyImplyActions: false, //hides back button 
+      automaticallyImplyLeading: false, //hides back button 
       title : const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -269,6 +268,7 @@ Widget buildSectionCard({
 }) 
 { 
   return Card (child: Padding(
+    
     padding: const EdgeInsets.all(16),
     child : Column ( 
       crossAxisAlignment: CrossAxisAlignment.start, 

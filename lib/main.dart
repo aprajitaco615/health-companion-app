@@ -45,6 +45,7 @@ class MyApp extends StatelessWidget { //stateless widget means it does not have 
     return MaterialApp(
       title: 'Healthcare Companion',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const NoStretchScrollBehavior(),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -55,6 +56,19 @@ class MyApp extends StatelessWidget { //stateless widget means it does not have 
       home: const AppShell(),
     );
   }
+}
+
+class NoStretchScrollBehavior extends MaterialScrollBehavior{
+  const NoStretchScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context, 
+    Widget child, 
+    ScrollableDetails details,
+    )
+    {return child;} //returns child without stretching 
+
 }
 
 class AppShell extends StatefulWidget {
