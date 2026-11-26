@@ -21,6 +21,16 @@ class MedicationScreen extends StatefulWidget{
 class MedicationScreenState extends State <MedicationScreen>{ 
   static const brandGreen = Color.fromARGB(255, 77, 147, 112); 
 
+  // --- CHANGE: Add this helper inside _MedicationScreenState ---
+  void toggleMedicationReminder(Medication med, bool enabled) {
+    setState(() {
+      for (final dose in med.doses) {
+        dose.reminderEnabled = enabled;
+      }
+    });
+    widget.onDataChanged(); // Saves to SharedPreferences & resyncs notifications
+  }
+
   //to display scheduled days 
   String formatDays(List<int> days){ 
     if (days.length == 7) return 'Every day'; 
@@ -201,11 +211,31 @@ class MedicationScreenState extends State <MedicationScreen>{
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text ('Reminder', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold),),
-                      const SizedBox(height: 4,), 
-                      Text(med.doses.any((d)=> d.reminderEnabled)? 'On' : 'Off', 
-                      style : TextStyle(fontSize: 13),
-                      )
+                      const Text ('Reminder', 
+                      style: TextStyle(
+                        fontSize: 10, 
+                        color: Colors.grey, 
+                        fontWeight: FontWeight.bold),
+                        ),
+
+                      Row(
+                        children: 
+                        [SizedBox(
+                          height: 28, 
+                          child : 
+                          Switch(value : med.doses.any((d)=>d.reminderEnabled), 
+                          activeThumbColor: brandGreen,
+                          onChanged: (val) => toggleMedicationReminder(med, val),
+                          ),
+                        ),
+                        const SizedBox(width: 4,), 
+
+                        Text(
+                          med.doses.any((d) => d.reminderEnabled) ? 'On' : 'Off',
+                          style: const TextStyle(fontSize: 13),
+                        )
+                      ],
+                    )
                     ],
                     ), 
                     ),
