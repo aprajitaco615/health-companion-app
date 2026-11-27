@@ -183,6 +183,12 @@ Widget build(BuildContext context){
             ), 
           items : widget.profile.conditions.map((c) => '. $c').toList(), 
           emptyText : 'No chronic conditions recorded!', 
+          onDelete: (index) {
+            setState(() {
+              widget.profile.conditions.removeAt(index);
+            });
+            widget.onDataChanged();
+          }
           ), 
           const SizedBox(height : 16), 
 
@@ -197,6 +203,12 @@ Widget build(BuildContext context){
             ),
             items: widget.profile.allergies.map((a) => '. $a').toList(),
             emptyText: 'No allergies recorded!',
+            onDelete: (index) {
+            setState(() {
+              widget.profile.allergies.removeAt(index);
+            });
+            widget.onDataChanged();
+          }
           ),
           const SizedBox(height: 16),
 
@@ -216,6 +228,12 @@ Widget build(BuildContext context){
               return '. ${d.name}$specText$phoneText';
             }).toList(),
             emptyText: 'No doctor contact added',
+            onDelete: (index) {
+            setState(() {
+              widget.profile.doctors.removeAt(index);
+            });
+            widget.onDataChanged();
+          }
           ),
           const SizedBox(height : 16),
 
@@ -265,6 +283,7 @@ Widget buildSectionCard({
   required VoidCallback onAddPressed, 
   required List<String> items, 
   required String emptyText, 
+  void Function(int index)? onDelete,
 }) 
 { 
   return Card (child: Padding(
@@ -294,15 +313,32 @@ Widget buildSectionCard({
           style : const TextStyle(color : Colors.grey, fontSize: 13),
         )
         else
-        ...items.map((item) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child : Text(item, 
-          style :const TextStyle(fontSize:14), 
-        ),
-      ) 
+        ...List.generate(items.length, (index) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        items[index],
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    if (onDelete != null)
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 18, color: Colors.grey),
+                        onPressed: () => onDelete(index),
+                        tooltip: 'Remove',
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
     ),
-    ],
-    ),
-  ),
-);
+  );
 }
