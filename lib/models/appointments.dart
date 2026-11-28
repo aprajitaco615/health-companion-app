@@ -132,44 +132,42 @@ Map<String, dynamic> toJson() {
 //Sample Data 
 final List<Appointment> sampleAppointment = [
   Appointment(
-    id : 'app_1',
-    docName : 'Dr. Sharma', 
-    appointmentType : 'Routine checkup', 
-    dateTime : DateTime.now().add(const Duration (days : 1)).copyWith(
-      hour : 10, 
-      minute : 30, 
-      second : 0,
-    ), 
-    notes : 'Ask about recent headaches', 
-    status : AppointmentStatus.upcoming, 
+    id: 'app_1',
+    docName: 'Dr. Sharma',
+    appointmentType: 'Routine checkup',
+    dateTime: DateTime.now().add(const Duration(days: 1)).copyWith(
+      hour: 10,
+      minute: 30,
+      second: 0,
     ),
-
-    Appointment(
-    id : 'app_2',
-    docName : 'Dr. Das', 
-    appointmentType : 'Blood work', 
-    bookByDate : DateTime.now().add(const Duration (days : 1)).copyWith(
-      hour : 16, 
-      minute : 00, 
-      second : 0,
-    ),  
-    status : AppointmentStatus.toBook, 
+    notes: 'Ask about recent headaches and blood pressure log',
+    status: AppointmentStatus.upcoming,
+  ),
+  Appointment(
+    id: 'app_2',
+    docName: 'Dr. Das',
+    appointmentType: 'Blood work',
+    bookByDate: DateTime.now().add(const Duration(days: 5)),
+    status: AppointmentStatus.toBook,
+  ),
+  Appointment(
+    id: 'app_3',
+    docName: 'Dr. Mehta',
+    appointmentType: 'Cardiology consultation',
+    dateTime: DateTime.now().subtract(const Duration(days: 3)).copyWith(
+      hour: 14,
+      minute: 0,
+      second: 0,
     ),
-
-    Appointment(
-    id : 'app_3',
-    docName : 'Dr. Sharma', 
-    appointmentType : 'Routine checkup', 
-    dateTime : DateTime.now().add(const Duration (days : 1)).copyWith(
-      hour : 13, 
-      minute : 30, 
-      second : 0,
-    ), 
-    followUpTask: [FollowUpTask(appointmentId: "app_3", title: "Schedule the next check up by next month")],
-    notes : 'Ask about recent headaches', 
-    status : AppointmentStatus.visited, 
-    ),
-
+    followUpTask: [
+      FollowUpTask(
+        appointmentId: 'app_3',
+        title: 'Schedule follow-up checkup next month',
+      ),
+    ],
+    notes: 'Continue current dosage; monitor morning readings.',
+    status: AppointmentStatus.visited,
+  ),
 ];
 
 
