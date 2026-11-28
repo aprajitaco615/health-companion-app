@@ -67,6 +67,6 @@ class HealthProfile{
 final HealthProfile sampleHealthProfile = HealthProfile( 
   conditions : ['Hypertension', 'Type 2 Diabetes'], 
   allergies : ['Penicillin', 'Seasonal pollen'], 
-  doctors : [DoctorContact(name: "Dr.Sharma", phone: "9428323426"), DoctorContact(name: "Dr. Reddy", phone: "6360040740"),]
+  doctors : [DoctorContact(name: "Dr.Sharma", phone: "9428323426", speciality: "Gynac"), DoctorContact(name: "Dr. Reddy", phone: "6360040740"),]
 );
 
