@@ -103,7 +103,7 @@ class HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'App Name',
+                'CuraMate',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Icon(

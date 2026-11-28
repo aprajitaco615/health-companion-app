@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget { //stateless widget means it does not have 
   Widget build(BuildContext context) { //root widget of the application 
 
     return MaterialApp(
-      title: 'Healthcare Companion',
+      title: 'CuraMate',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const NoStretchScrollBehavior(),
       theme: ThemeData(
