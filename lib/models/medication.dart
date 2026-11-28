@@ -97,43 +97,44 @@ factory Medication.fromJson(Map<String, dynamic> json) {
 }
 
 
-final List<Medication> sampleMedication = [ 
-  Medication( 
-    id : 'med_1', 
-    name : 'Linsinopril', 
-    dosage : '10 mg . 1 tablet',
-    scheduledDays : [1, 2, 3, 4, 5], 
-    doses : [Dose (
-      id : 'dose_1_1', 
-      medicationId: 'med_1',
-      time : const TimeOfDay(hour: 8, minute: 0), 
-      isTaken : false, 
-      reminderEnabled : true, 
-    ),
+final List<Medication> sampleMedication = [
+  Medication(
+    id: 'med_1',
+    name: 'Lisinopril',
+    dosage: '10 mg · 1 tablet',
+    scheduledDays: [1, 2, 3, 4, 5, 6, 7],
+    doses: [
+      Dose(
+        id: 'dose_1_1',
+        medicationId: 'med_1',
+        time: const TimeOfDay(hour: 8, minute: 0),
+        isTaken: false,
+        reminderEnabled: true,
+      ),
     ],
   ),
-
-  Medication( 
-    id : 'med_2', 
-    name : 'Metaformin', 
-    dosage : '500 mg . 1 tablet',
-    scheduledDays : [1, 2, 4, 5, 7], 
-    doses : [Dose (
-      medicationId: 'med_2',
-      id : 'dose_2_1', 
-      time : const TimeOfDay(hour: 7, minute: 0), 
-      isTaken : true, 
-      reminderEnabled : true, 
-    ),
-    Dose (
-      id : 'dose_2_2', 
-      medicationId: 'med_2',
-      time : const TimeOfDay(hour: 16, minute: 0), 
-      isTaken : false, 
-      reminderEnabled : true, 
-    ),
+  Medication(
+    id: 'med_2',
+    name: 'Metformin',
+    dosage: '500 mg · 1 tablet',
+    scheduledDays: [1, 3, 5, 6],
+    doses: [
+      Dose(
+        medicationId: 'med_2',
+        id: 'dose_2_1',
+        time: const TimeOfDay(hour: 7, minute: 30),
+        isTaken: true,
+        reminderEnabled: true,
+      ),
+      Dose(
+        id: 'dose_2_2',
+        medicationId: 'med_2',
+        time: const TimeOfDay(hour: 19, minute: 0),
+        isTaken: false,
+        reminderEnabled: true,
+      ),
     ],
-    notes : 'take after food'
+    notes: 'Take after food',
   ),
 ];
 
