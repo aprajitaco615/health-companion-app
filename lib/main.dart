@@ -97,39 +97,60 @@ class AppShellState extends State<AppShell> {
   }
 
   Future<void> initializeAppData() async {
+    try {
+      final loadedMeds = await storage.loadMedications();
+      final loadedApps = await storage.loadAppointments();
+      final loadedProfile = await storage.loadHealthProfile();
 
-    await notifications.init();
+      await storage.resetDosesIfNewDay(loadedMeds);
 
-    final loadedMeds = await storage.loadMedications();
-    final loadedApps = await storage.loadAppointments();
-    final loadedProfile = await storage.loadHealthProfile();
-
-    // Reset dose completion checkboxes if it's a new day
-    await storage.resetDosesIfNewDay(loadedMeds);
-
-    await notifications.syncAllReminders( //cancells all previous and reschedules to prevent leftover or duplicate alerts. 
-      medications: loadedMeds, 
-      appointments: loadedApps,
-    );
-
-    setState(() {
       userMedications = loadedMeds;
       userAppointments = loadedApps;
       userHealthProfile = loadedProfile;
-      isLoading = false;
-    });
+
+      // Run notifications separately so OEM permission/timezone errors never freeze startup
+      try {
+        await notifications.init().timeout(const Duration(seconds: 3));
+        await notifications.syncAllReminders(
+          medications: loadedMeds,
+          appointments: loadedApps,
+        );
+      } catch (e) {
+        debugPrint('Notification setup skipped on this device: $e');
+      }
+    } catch (e) {
+      // Fallback to sample data if storage read fails
+      debugPrint('Startup load error: $e');
+      userMedications = List.from(sampleMedication);
+      userAppointments = List.from(sampleAppointment);
+      userHealthProfile = sampleHealthProfile;
+    } finally {
+      // Guarantees the spinner closes on every phone
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
+  
 
   void handleDataChanged() {
     setState(() {});
     storage.saveMedications(userMedications);
     storage.saveAppointments(userAppointments);
     storage.saveHealthProfile(userHealthProfile);
-
-    notifications.syncAllReminders( //to updates the notificatiosn when data is changed. 
-      medications: userMedications, 
-      appointments: userAppointments);
+    try {
+      notifications.syncAllReminders(
+        medications: userMedications,
+        appointments: userAppointments,
+      );
+    } catch (e) {
+      debugPrint('Reminder sync skipped: $e');
+    }
   }
+
+
 
   void triggerAddMedicationShortcut() {
     setState(() {
